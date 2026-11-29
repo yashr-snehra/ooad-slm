@@ -1,0 +1,40 @@
+@startuml seq_training
+!include _style.iuml
+title Sequence diagram: UC5 train model (Trainer.train)
+participant "Notebook 02" as NB
+participant ":Trainer" as T
+participant ":Evaluator" as E
+participant "train:TokenDataset" as D
+participant ":GPT" as M
+participant ":AdamW" as O
+database "Google Drive" as GD
+NB -> T : Trainer(mcfg, tcfg, data_dir, ckpt_dir)
+NB -> T : resume("last.pt")
+T -> GD : load last.pt if present
+NB -> T : train()
+loop step <= max_iters
+  alt step % eval_interval == 0
+    T -> E : estimate_loss()
+    E -> M : forward(x, y) on train and val batches
+    E --> T : {train, val}
+    alt val < best_val
+      T -> GD : save best.pt
+    else
+      T -> T : bad_evals += 1
+    end
+    T -> GD : save last.pt, history.json
+    opt bad_evals >= patience
+      T --> NB : early stop
+    end
+  end
+  T -> T : lr_at(step)
+  T -> D : get_batch(32)
+  D --> T : x, y
+  T -> M : forward(x, y)
+  M --> T : logits, loss
+  T -> M : loss.backward() (scaled)
+  T -> T : clip_grad_norm(1.0)
+  T -> O : step()
+end
+T --> NB : history
+@enduml

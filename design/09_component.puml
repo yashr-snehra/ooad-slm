@@ -1,0 +1,49 @@
+@startuml component
+!include _style.iuml
+title Component diagram
+package "Notebooks" {
+  [01_data_preparation] as N1
+  [02_training] as N2
+  [03_evaluation_and_generation] as N3
+  [finetune_smollm2] as N4
+}
+package "slm (Python package)" {
+  [corpus] as C
+  [tokenizer] as TK
+  [dataset] as DS
+  [config] as CF
+  [model] as MD
+  [trainer] as TR
+  [evaluator] as EV
+  [generator] as GN
+}
+package "Third-party libraries" {
+  [PyMuPDF] as PM
+  [PyTorch] as PT
+  [regex] as RX
+  [Hugging Face transformers] as HFT
+}
+database "Drive storage" as STO
+N1 --> C
+N1 --> TK
+N1 --> DS
+N2 --> CF
+N2 --> TR
+N3 --> EV
+N3 --> GN
+N4 --> HFT
+C --> PM
+TK --> RX
+DS --> TK
+TR --> MD
+TR --> DS
+TR --> EV
+GN --> MD
+GN --> TK
+MD --> PT
+TR --> PT
+N1 --> STO : corpus, tokenizer, .bin
+N2 --> STO : checkpoints
+N3 --> STO : results
+N4 --> STO : results
+@enduml

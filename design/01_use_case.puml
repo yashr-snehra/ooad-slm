@@ -1,0 +1,49 @@
+@startuml use_case
+!include _style.iuml
+title Use case diagram: OOAD textbook small language model
+left to right direction
+actor "ML Developer\n(student)" as Dev
+actor "Course Evaluator" as Eval
+rectangle "SLM Training System" {
+  usecase "UC1 Prepare corpus" as UC1
+  usecase "Extract text from PDF" as UC1a
+  usecase "Clean text" as UC1b
+  usecase "UC2 Train tokenizer" as UC2
+  usecase "UC3 Build dataset splits" as UC3
+  usecase "UC4 Configure model" as UC4
+  usecase "UC5 Train model" as UC5
+  usecase "Save checkpoint" as UC5a
+  usecase "Resume training" as UC5b
+  usecase "Stop early" as UC5c
+  usecase "UC6 Evaluate model" as UC6
+  usecase "UC7 Generate text" as UC7
+  usecase "UC8 Fine-tune pretrained model" as UC8
+  usecase "UC9 Compare models" as UC9
+  usecase "UC10 Review results" as UC10
+}
+actor "Google Colab" as Colab <<system>>
+actor "Google Drive" as Drive <<system>>
+actor "Hugging Face Hub" as HF <<system>>
+Dev --> UC1
+Dev --> UC2
+Dev --> UC3
+Dev --> UC4
+Dev --> UC5
+Dev --> UC6
+Dev --> UC7
+Dev --> UC8
+Dev --> UC9
+UC10 <-- Eval
+UC7 <-- Eval
+UC1 ..> UC1a : <<include>>
+UC1 ..> UC1b : <<include>>
+UC5 ..> UC5a : <<include>>
+UC5b ..> UC5 : <<extend>>\n(runtime disconnected)
+UC5c ..> UC5 : <<extend>>\n(no val improvement)
+UC9 ..> UC6 : <<include>>
+UC5 --> Colab
+UC8 --> Colab
+UC5a --> Drive
+UC1 --> Drive
+UC8 --> HF
+@enduml

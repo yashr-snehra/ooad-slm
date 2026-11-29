@@ -1,0 +1,165 @@
+@startuml design_class
+!include _style.iuml
+title Design class diagram: package slm (as implemented)
+skinparam classAttributeIconSize 0
+package "slm.corpus" {
+  class CorpusConfig <<dataclass>> {
+    +first_page : int = 19
+    +last_page : int = 486
+    +drop_sections : tuple
+    +keep_after_drop : tuple
+    +min_words_short_block : int = 4
+  }
+  class PdfExtractor <<dataclass>> {
+    +pdf_path : str | Path
+    +config : CorpusConfig
+    -_font_family(span) : str
+    -_keep_block(block) : str | None
+    +blocks() : list[str]
+  }
+  class TextCleaner {
+    +config : CorpusConfig
+    +drop_citation_sections(blocks) : list[str]
+    +{static} normalise(text) : str
+    +clean(blocks) : str
+  }
+}
+package "slm.tokenizer" {
+  class BPETokenizer {
+    +pattern : Pattern
+    +merges : dict[tuple[int,int], int]
+    +vocab : dict[int, bytes]
+    +special_tokens : list[str]
+    +special_ids : dict[str, int]
+    -_cache : dict[str, list[int]]
+    +train(text, vocab_size, verbose)
+    -{static} _merge(ids, pair, new_id) : list[int]
+    -_encode_piece(piece) : list[int]
+    +encode(text) : list[int]
+    +decode(ids) : str
+    +vocab_size : int <<property>>
+    +save(path)
+    +{static} load(path) : BPETokenizer
+  }
+}
+package "slm.dataset" {
+  class TokenDataset {
+    +data : ndarray[uint16]
+    +block_size : int
+    +device : str
+    +get_batch(batch_size, generator) : (Tensor, Tensor)
+  }
+}
+package "slm.config" {
+  class ModelConfig <<dataclass>> {
+    +vocab_size = 4096
+    +block_size = 256
+    +n_layer = 6
+    +n_head = 6
+    +n_embd = 384
+    +dropout = 0.2
+    +bias = False
+  }
+  class TrainConfig <<dataclass>> {
+    +batch_size = 32
+    +max_iters = 3000
+    +eval_interval = 100
+    +eval_iters = 50
+    +learning_rate = 6e-4
+    +min_lr = 6e-5
+    +warmup_iters = 100
+    +lr_decay_iters = 3000
+    +weight_decay = 0.1
+    +beta1, beta2 = 0.9, 0.95
+    +grad_clip = 1.0
+    +patience = 8
+    +seed = 1337
+  }
+}
+package "torch.nn" {
+  abstract class Module
+}
+package "slm.model" {
+  class GPT {
+    +cfg : ModelConfig
+    +tok_emb : Embedding
+    +pos_emb : Embedding
+    +blocks : ModuleList
+    +ln_f : LayerNorm
+    +head : Linear
+    +num_params(non_embedding) : int
+    +forward(idx, targets) : (logits, loss)
+    +configure_optimizer(wd, lr, betas, device) : AdamW
+  }
+  class Block {
+    +ln1, ln2 : LayerNorm
+    +forward(x) : Tensor
+  }
+  class CausalSelfAttention {
+    +qkv : Linear
+    +proj : Linear
+    +n_head, n_embd : int
+    +forward(x) : Tensor
+  }
+  class MLP {
+    +fc : Linear
+    +proj : Linear
+    +forward(x) : Tensor
+  }
+}
+package "slm.trainer" {
+  class Trainer {
+    +mcfg : ModelConfig
+    +tcfg : TrainConfig
+    +device : str
+    +model : GPT
+    +optimizer : AdamW
+    +scaler : GradScaler
+    +step : int
+    +best_val : float
+    +bad_evals : int
+    +history : list[dict]
+    +lr_at(step) : float
+    +save(name)
+    +resume(name) : bool
+    +train(log_every) : list[dict]
+  }
+}
+package "slm.evaluator" {
+  class Evaluator {
+    +model : GPT
+    +datasets : dict[str, TokenDataset]
+    +eval_iters : int
+    +batch_size : int
+    +estimate_loss() : dict[str, float]
+    +{static} perplexity(loss) : float
+  }
+}
+package "slm.generator" {
+  class Generator {
+    +model : GPT
+    +tokenizer : BPETokenizer
+    +device : str
+    +generate(prompt, max_new_tokens, temperature, top_k, seed) : str
+  }
+}
+PdfExtractor o-- CorpusConfig
+TextCleaner o-- CorpusConfig
+GPT --|> Module
+Block --|> Module
+CausalSelfAttention --|> Module
+MLP --|> Module
+GPT *-- "n_layer" Block
+Block *-- "1" CausalSelfAttention
+Block *-- "1" MLP
+GPT ..> ModelConfig : configured by
+Trainer *-- "1" GPT
+Trainer *-- "2" TokenDataset : train, val
+Trainer *-- "1" Evaluator
+Trainer ..> TrainConfig
+Evaluator o-- GPT
+Evaluator o-- "2" TokenDataset
+Generator o-- GPT
+Generator o-- BPETokenizer
+note "Module functions:\nbuild_corpus(pdf, out) -> dict\nprepare_splits(corpus, tokenizer, out_dir) -> dict\nload_model(checkpoint, device) -> GPT\nsave_configs / load_configs" as N1
+@enduml

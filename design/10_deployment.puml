@@ -1,0 +1,30 @@
+@startuml deployment
+!include _style.iuml
+title Deployment diagram
+node "Developer laptop\n(Windows 11)" as L {
+  artifact "OOAD PBL\n(git working copy)" as WC
+}
+cloud "GitHub" {
+  node "Private repository\nyashr-snehra/ooad-slm" as GH
+}
+cloud "Google Cloud" {
+  node "Google Colab VM" as VM {
+    node "NVIDIA T4 GPU (16 GB)" as GPU
+    artifact "cloned repo + slm package" as RP
+  }
+  database "Google Drive\nMyDrive/OOAD_SLM" as GD {
+    artifact "book.pdf"
+    artifact "data/ (corpus, .bin)"
+    artifact "tokenizer/"
+    artifact "checkpoints/ (best.pt, last.pt)"
+    artifact "results/"
+  }
+}
+cloud "Hugging Face Hub" as HF {
+  artifact "SmolLM2-135M weights" as W
+}
+WC --> GH : git push (HTTPS)
+VM --> GH : git clone (token from Colab Secrets)
+VM --> GD : mount (read/write)
+VM --> HF : download weights
+@enduml

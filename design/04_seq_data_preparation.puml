@@ -1,0 +1,37 @@
+@startuml seq_data_preparation
+!include _style.iuml
+title Sequence diagram: UC1-UC3 prepare corpus, tokenizer and splits (notebook 01)
+actor Developer
+participant "Notebook 01" as NB
+participant "build_corpus()" as BC
+participant ":PdfExtractor" as PE
+participant ":TextCleaner" as TC
+participant ":BPETokenizer" as TK
+participant "prepare_splits()" as PS
+database "Google Drive" as GD
+Developer -> NB : Run all
+NB -> GD : mount; read book.pdf
+NB -> BC : build_corpus(book.pdf, corpus.txt)
+BC -> PE : blocks()
+loop each PDF page 19..486
+  PE -> PE : _keep_block(block)
+end
+PE --> BC : text blocks
+BC -> TC : clean(blocks)
+TC -> TC : drop_citation_sections()
+TC -> TC : normalise()
+TC --> BC : corpus text
+BC -> GD : write corpus.txt
+BC --> NB : {characters, words, lines}
+NB -> TK : train(text, 4096)
+loop 3,839 merges
+  TK -> TK : merge most frequent pair
+end
+NB -> TK : save(tokenizer.json)
+TK -> GD : tokenizer.json
+NB -> PS : prepare_splits(corpus, tokenizer, data/)
+PS -> TK : encode(text)
+TK --> PS : 229,214 ids
+PS -> GD : train.bin, val.bin, meta.json
+PS --> NB : token statistics
+@enduml

@@ -1,0 +1,22 @@
+@startuml state_training_run
+!include _style.iuml
+title State diagram: lifecycle of a training run
+[*] --> Configured : Trainer created
+Configured --> Resuming : last.pt found
+Configured --> Running : no checkpoint
+Resuming --> Running : state restored
+state Running {
+  [*] --> Stepping
+  Stepping --> Evaluating : step % eval_interval == 0
+  Evaluating --> Checkpointing : losses measured
+  Checkpointing --> Stepping : last.pt saved [bad_evals < patience]
+  Stepping --> Stepping : optimizer step
+}
+Running --> Interrupted : runtime disconnected
+Interrupted --> Configured : notebook re-run
+Running --> EarlyStopped : bad_evals >= patience
+Running --> Completed : step == max_iters
+EarlyStopped --> Evaluated : best.pt evaluated
+Completed --> Evaluated : best.pt evaluated
+Evaluated --> [*]
+@enduml

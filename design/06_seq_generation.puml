@@ -1,0 +1,21 @@
+@startuml seq_generation
+!include _style.iuml
+title Sequence diagram: UC7 generate text (Generator.generate)
+actor User
+participant ":Generator" as G
+participant ":BPETokenizer" as TK
+participant ":GPT" as M
+User -> G : generate(prompt, max_new_tokens, temperature, top_k)
+G -> TK : encode(prompt)
+TK --> G : ids
+loop max_new_tokens times
+  G -> M : forward(ids[-block_size:])
+  M --> G : logits
+  G -> G : logits[-1] / temperature
+  G -> G : keep top_k, softmax
+  G -> G : sample next id; append
+end
+G -> TK : decode(ids)
+TK --> G : text
+G --> User : generated text
+@enduml

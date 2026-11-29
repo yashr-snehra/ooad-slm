@@ -1,0 +1,14 @@
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam backgroundColor white
+skinparam ArrowColor #444444
+skinparam BorderColor #444444
+skinparam ClassBackgroundColor #FAFAFA
+skinparam ClassHeaderBackgroundColor #E8EEF7
+skinparam UsecaseBackgroundColor #F4F7FB
+skinparam ActorBorderColor #444444
+skinparam NoteBackgroundColor #FFFBE6
+skinparam NoteBorderColor #C9B458
+skinparam packageStyle rectangle
+skinparam dpi 150

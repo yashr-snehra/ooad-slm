@@ -1,0 +1,98 @@
+@startuml domain_class
+!include _style.iuml
+title Domain class model (analysis level)
+hide methods
+class Textbook {
+  title
+  authors
+  edition
+  pageCount
+}
+class Page {
+  number
+}
+class TextBlock {
+  text
+  font
+  isHeading
+}
+class Corpus {
+  characters
+  words
+}
+class Tokenizer {
+  vocabSize
+}
+class Token {
+  id
+  bytes
+}
+class MergeRule {
+  rank
+  left
+  right
+}
+class TokenSequence {
+  length
+}
+class DataSplit {
+  name {train, validation}
+  tokenCount
+}
+class TrainingExample {
+  blockSize
+}
+class LanguageModel {
+  parameterCount
+  contextLength
+}
+class TransformerLayer {
+  heads
+  width
+}
+class TrainingRun {
+  maxSteps
+  learningRate
+  status
+}
+class Checkpoint {
+  step
+  validationLoss
+  kind {best, last}
+}
+class Evaluation {
+  loss
+  perplexity
+  bitsPerCharacter
+}
+class Prompt {
+  text
+}
+class GeneratedText {
+  text
+  temperature
+  topK
+}
+class PretrainedModel {
+  name
+  pretrainingTokens
+}
+Textbook "1" *-- "1..*" Page
+Page "1" *-- "0..*" TextBlock
+Corpus "1" o-- "1..*" TextBlock : built from cleaned >
+Tokenizer "1" *-- "256..*" Token : vocabulary
+Tokenizer "1" *-- "0..*" MergeRule : learned >
+Tokenizer "1" -- "1" Corpus : trained on >
+TokenSequence "1" -- "1" Corpus : encodes >
+TokenSequence "1" *-- "2" DataSplit
+DataSplit "1" -- "0..*" TrainingExample : sampled into >
+LanguageModel "1" *-- "1..*" TransformerLayer
+TrainingRun "1" -- "1" LanguageModel : optimises >
+TrainingRun "1" -- "2" DataSplit : uses >
+TrainingRun "1" *-- "0..*" Checkpoint : produces >
+TrainingRun "1" *-- "0..*" Evaluation : records >
+Evaluation "0..*" -- "1" Checkpoint : measures >
+GeneratedText "0..*" -- "1" Prompt : continues >
+GeneratedText "0..*" -- "1" LanguageModel : produced by >
+PretrainedModel --|> LanguageModel
+@enduml

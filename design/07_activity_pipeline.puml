@@ -1,0 +1,46 @@
+@startuml activity_pipeline
+!include _style.iuml
+title Activity diagram: end-to-end training workflow
+start
+:Upload book.pdf to Google Drive;
+partition "Notebook 01 (CPU)" {
+  :Extract text blocks from PDF;
+  :Drop Helvetica blocks and figure labels;
+  :Clean and normalise text;
+  :Train BPE tokenizer (vocab 4,096);
+  :Encode corpus; split every 10th block to validation;
+}
+partition "Notebook 02 (T4 GPU)" {
+  :Build GPT from ModelConfig;
+  if (last.pt exists on Drive?) then (yes)
+    :Resume model, optimizer and history;
+  else (no)
+  endif
+  repeat
+    if (step is a multiple of 100?) then (yes)
+      :Estimate train and validation loss;
+      if (validation loss improved?) then (yes)
+        :Save best.pt;
+      else (no)
+        :Increase bad_evals;
+      endif
+      :Save last.pt and history.json;
+    endif
+    :Sample batch; forward; backward; AdamW step;
+  repeat while (step < max_iters and bad_evals < patience?) is (yes)
+}
+partition "Notebook 03" {
+  :Load best.pt;
+  :Report loss, perplexity, bits per character;
+  :Generate samples at several temperatures;
+}
+fork
+  :Report results;
+fork again
+  partition "Side project (T4 GPU)" {
+    :Fine-tune SmolLM2-135M;
+    :Compare bits per character;
+  }
+end fork
+stop
+@enduml
