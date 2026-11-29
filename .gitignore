@@ -1,0 +1,11 @@
+# book text and anything derived from it stays on Google Drive
+*.pdf
+data/
+tokenizer/
+checkpoints/
+*.bin
+*.pt
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
