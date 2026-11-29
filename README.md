@@ -38,6 +38,8 @@ src/slm/          the package (one class per pipeline stage)
 notebooks/        01 data preparation · 02 training · 03 evaluation and generation (Colab)
 tests/            CPU smoke test of the full pipeline
 finetune_smollm/  side project: fine-tuning SmolLM2-135M on the same text (see its README)
+design/           UML diagrams: PlantUML sources (*.puml) and rendered PNGs (png/)
+results/          loss curve of the Colab training run
 ```
 
 ## Running on Google Colab
@@ -50,6 +52,20 @@ finetune_smollm/  side project: fine-tuning SmolLM2-135M on the same text (see i
 Code comes from GitHub; the corpus, tokenizer, token files and checkpoints live only on Google Drive
 (`MyDrive/OOAD_SLM/`). The textbook is copyrighted, so no book text or derived data is committed.
 If a Colab runtime disconnects, re-running `02_training` resumes from `checkpoints/last.pt`.
+
+## UML diagrams
+
+| File | Diagram |
+|---|---|
+| `design/01_use_case.puml` | Use case diagram |
+| `design/02_domain_class.puml` | Domain class model (analysis) |
+| `design/03_design_class.puml` | Design class diagram (as implemented) |
+| `design/04-06_seq_*.puml` | Sequence diagrams: data preparation, training, generation |
+| `design/07_activity_pipeline.puml` | Activity diagram of the end-to-end workflow |
+| `design/08_state_training_run.puml` | State diagram of a training run |
+| `design/09_component.puml`, `10_deployment.puml` | Component and deployment diagrams |
+
+Render with `java -jar plantuml.jar -tpng -o png design/*.puml`.
 
 ## Local smoke test
 
