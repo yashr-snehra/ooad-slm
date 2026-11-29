@@ -25,7 +25,7 @@ the training loop, evaluation and text generation.
 src/slm/          the package (one class per pipeline stage)
 notebooks/        01 data preparation · 02 training · 03 evaluation and generation (Colab)
 tests/            CPU smoke test of the full pipeline
-finetune_smollm/  side project: fine-tuning a pretrained SLM on the same text
+finetune_smollm/  side project: fine-tuning SmolLM2-135M on the same text (see its README)
 ```
 
 ## Running on Google Colab
