@@ -2,10 +2,10 @@
 !include _style.iuml
 title Deployment diagram
 node "Developer laptop\n(Windows 11)" as L {
-  artifact "OOAD PBL\n(git working copy)" as WC
+  artifact "Local git\nworking copy" as WC
 }
 cloud "GitHub" {
-  node "Private repository\nyashr-snehra/ooad-slm" as GH
+  node "Repository\nyashr-snehra/ooad-slm" as GH
 }
 cloud "Google Cloud" {
   node "Google Colab VM" as VM {
@@ -24,7 +24,7 @@ cloud "Hugging Face Hub" as HF {
   artifact "SmolLM2-135M weights" as W
 }
 WC --> GH : git push (HTTPS)
-VM --> GH : git clone (token from Colab Secrets)
+VM --> GH : git clone (HTTPS)
 VM --> GD : mount (read/write)
 VM --> HF : download weights
 @enduml
