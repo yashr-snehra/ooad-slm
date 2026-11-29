@@ -47,6 +47,7 @@ package "slm.dataset" {
     +data : ndarray[uint16]
     +block_size : int
     +device : str
+    +__len__() : int
     +get_batch(batch_size, generator) : (Tensor, Tensor)
   }
 }
@@ -87,6 +88,7 @@ package "slm.model" {
     +blocks : ModuleList
     +ln_f : LayerNorm
     +head : Linear
+    -{static} _init_weights(m)
     +num_params(non_embedding) : int
     +forward(idx, targets) : (logits, loss)
     +configure_optimizer(wd, lr, betas, device) : AdamW
