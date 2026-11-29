@@ -24,12 +24,14 @@ the training loop, evaluation and text generation.
 | Model | Parameters | Val loss | Perplexity | Bits per character |
 |---|---|---|---|---|
 | GPT from scratch (this repo) | 12.3M | 4.27 | 71.8 | 1.42 |
+| SmolLM2-135M, no fine-tuning | 135M | 2.71 | 15.1 | 0.83 |
 | SmolLM2-135M, fine-tuned (`finetune_smollm/`) | 135M | 2.47 | 11.9 | 0.76 |
 
 The scratch model reached its best validation loss (4.29) at step 700, about 28 passes over the
 training tokens; training loss kept falling to 0.83 by step 1,500 while validation loss rose to 4.88,
 and early stopping ended the run. Perplexity is per token and the tokenizers differ, so bits per
-character is the comparable column.
+character is the comparable column. Fine-tuning (3 epochs, 138 steps, under 2 minutes on a T4)
+lowered SmolLM2's validation loss from 2.519 to 2.474 with no overfitting.
 
 ## Repository layout
 
