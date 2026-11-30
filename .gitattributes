@@ -1,0 +1,8 @@
+# Store text files with LF line endings in the repository, whatever OS they were committed from
+* text=auto
+
+# Never convert binary files
+*.png binary
+*.pdf binary
+*.pt binary
+*.bin binary
